@@ -549,6 +549,9 @@ db.query("ALTER TABLE casos_abiertos ADD COLUMN contenido_propio TINYINT(1) NOT 
 db.query("ALTER TABLE misterios_historicos ADD COLUMN contenido_propio TINYINT(1) NOT NULL DEFAULT 0").catch(() => {});
 db.query("ALTER TABLE noticias ADD COLUMN contenido_propio TINYINT(1) NOT NULL DEFAULT 0").catch(() => {});
 
+// Auto-marcar como contenido_propio = 1 los últimos expedientes largos de investigación original (>= 3300 caracteres, ~550+ palabras)
+db.query("UPDATE expedientes SET contenido_propio = 1 WHERE id >= 172 AND CHAR_LENGTH(COALESCE(contenido, '')) >= 3300").catch(() => {});
+
 const TABLAS_EDITORIALES = ['expedientes', 'casos_abiertos', 'misterios_historicos', 'noticias'];
 let cacheModoPropio = { valor: false, ts: 0 };
 
@@ -565,7 +568,9 @@ async function modoPropioActivo() {
     return cacheModoPropio.valor;
 }
 
-const condCalidad = (colTexto, modo) => modo ? 'contenido_propio = 1' : `CHAR_LENGTH(COALESCE(${colTexto}, '')) >= 2500`;
+const condCalidad = (colTexto, modo) => modo
+    ? `contenido_propio = 1 AND CHAR_LENGTH(COALESCE(${colTexto}, '')) >= 3300`
+    : `CHAR_LENGTH(COALESCE(${colTexto}, '')) >= 3300`;
 
 /* SECCIÓN COLABORADORES DESACTIVADA (sin página pública). La tabla 'colaboradores' se conserva sin uso.
 // --- COLABORADORES DEL BÚNKER ---
@@ -904,6 +909,8 @@ const inyectarContenidoSEO = (html, titulo, descripcion, contenidoSeo, imagenUrl
     }
 
     // Inyectamos meta description, OG, Twitter Cards, canonical y JSON-LD
+    if (/\/(lugares|videos|biblioteca|la-ruleta)(\/|\?|$)/i.test(url)) isNoindex = true;
+    if (isNoindex) html = html.replace(/<script[^>]*adsbygoogle\.js[^>]*><\/script>/i, '');
     const robotsTag = isNoindex ? '<meta name="robots" content="noindex, follow" />\n' : '';
     const ogBlock = `
 ${robotsTag}<meta name="google-site-verification" content="wu1T4bL_7euJUjS-742pfAGN6xKEynd3X9P9BDUr0Dc" />
@@ -1082,9 +1089,16 @@ app.get('/casos-abiertos', async (req, res) => {
 
         try {
             const modo = await modoPropioActivo();
-            const casos = await db.query(
+            let casos = await db.query(
                 `SELECT id, titulo, contenido, fecha, imagen_url FROM casos_abiertos WHERE (estado = 'aprobado' OR estado = 'publicado' OR estado = 'publicada' OR estado = 'activo') AND ${condCalidad('contenido', modo)} ORDER BY id DESC LIMIT 30`
             );
+            let rutaBaseCasos = '/casos-abiertos/';
+            if (!casos || casos.length === 0) {
+                casos = await db.query(
+                    `SELECT id, titulo, contenido, fecha, imagen_url FROM expedientes WHERE (estado = 'aprobado' OR estado = 'publicado' OR estado = 'publicada' OR estado = 'activo') AND ${condCalidad('contenido', modo)} ORDER BY id DESC LIMIT 12`
+                );
+                rutaBaseCasos = '/expedientes/';
+            }
             if (casos && casos.length > 0) {
                 const ultimosTres = casos.slice(0, 3).map(c => c.titulo).join(' | ');
                 description = `Últimos casos abiertos: ${ultimosTres}. True Crime y misterios sin resolver.`;
@@ -1097,7 +1111,7 @@ app.get('/casos-abiertos', async (req, res) => {
                     const contCorto = (c.contenido || '').replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim().substring(0, 300);
                     contenidoSeo += `
         <li style="margin-bottom:25px;border-bottom:1px solid #222;padding-bottom:15px;">
-            <h3 style="color:#00d4ff;margin:0 0 5px 0;"><a href="https://expedientexgranaino.com/casos-abiertos/${c.id}" style="color:#00d4ff;text-decoration:none;font-weight:bold;">${c.titulo}</a></h3>
+            <h3 style="color:#00d4ff;margin:0 0 5px 0;"><a href="https://expedientexgranaino.com${rutaBaseCasos}${c.id}" style="color:#00d4ff;text-decoration:none;font-weight:bold;">${c.titulo}</a></h3>
             <span style="color:#666;font-size:0.75rem;">👤 Investigación: José Moreno Jiménez | Fecha: ${fechaStr}</span>
             <p style="margin:8px 0 0 0;">${contCorto}...</p>
         </li>`;
@@ -1141,9 +1155,19 @@ app.get('/misterios-historicos', async (req, res) => {
 
         try {
             const modo = await modoPropioActivo();
-            const misterios = await db.query(
+            let misterios = await db.query(
                 `SELECT id, titulo, contenido, fecha, imagen_url FROM misterios_historicos WHERE (estado = 'aprobado' OR estado = 'publicado' OR estado = 'publicada' OR estado = 'activo') AND ${condCalidad('contenido', modo)} ORDER BY id DESC LIMIT 30`
             );
+            let rutaBaseMist = '/misterios-historicos/';
+            if (!misterios || misterios.length < 3) {
+                const expsExtra = await db.query(
+                    `SELECT id, titulo, contenido, fecha, imagen_url FROM expedientes WHERE (estado = 'aprobado' OR estado = 'publicado' OR estado = 'publicada' OR estado = 'activo') AND ${condCalidad('contenido', modo)} ORDER BY id DESC LIMIT 12`
+                );
+                if (!misterios || misterios.length === 0) {
+                    misterios = expsExtra;
+                    rutaBaseMist = '/expedientes/';
+                }
+            }
             if (misterios && misterios.length > 0) {
                 const ultimosTres = misterios.slice(0, 3).map(m => m.titulo).join(' | ');
                 description = `Últimos misterios: ${ultimosTres}. Grandes enigmas de la historia desclasificados.`;
@@ -1957,7 +1981,7 @@ const renderizarArticuloSEO = async (req, res, id, srcParam = null) => {
 
             // Criterio de calidad editorial para AdSense: en modo contenido propio solo se indexa contenido_propio = 1 (fallback >= 2500 caract.)
             const rawContenidoCompleto = (historia.contenido || historia.cuerpo || '').trim();
-            const esIndexable = modo ? Number(historia.contenido_propio) === 1 : rawContenidoCompleto.length >= 2500;
+            const esIndexable = modo ? (Number(historia.contenido_propio) === 1 && rawContenidoCompleto.length >= 3300) : rawContenidoCompleto.length >= 3300;
             const esNoIndex = !esIndexable;
             if (esNoIndex) res.set('X-Robots-Tag', 'noindex, follow');
 
