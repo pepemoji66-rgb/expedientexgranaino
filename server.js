@@ -550,7 +550,7 @@ db.query("ALTER TABLE misterios_historicos ADD COLUMN contenido_propio TINYINT(1
 db.query("ALTER TABLE noticias ADD COLUMN contenido_propio TINYINT(1) NOT NULL DEFAULT 0").catch(() => {});
 
 // Auto-marcar como contenido_propio = 1 los últimos expedientes largos de investigación original (>= 3300 caracteres, ~550+ palabras)
-db.query("UPDATE expedientes SET contenido_propio = 1 WHERE id >= 172 AND CHAR_LENGTH(COALESCE(contenido, '')) >= 3300").catch(() => {});
+db.query("UPDATE expedientes SET contenido_propio = 1 WHERE id >= 172 AND id NOT IN (173, 177, 181, 182) AND CHAR_LENGTH(COALESCE(contenido, '')) >= 3300").catch(() => {});
 
 const TABLAS_EDITORIALES = ['expedientes', 'casos_abiertos', 'misterios_historicos', 'noticias'];
 let cacheModoPropio = { valor: false, ts: 0 };
