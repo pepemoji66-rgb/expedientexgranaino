@@ -1574,25 +1574,28 @@ const LecturaHistoria = ({ userAuth }) => {
                         </p>
                     )}
                     {capturasEvidencias && capturasEvidencias.length > 0 && (
-                        <p style={{ marginTop: '6px' }}>
-                            <span 
+                        <div style={{ marginTop: '12px' }}>
+                            <button
+                                type="button"
+                                className="btn-galeria-header"
                                 onClick={() => {
-                                    const el = document.querySelector('.galeria-evidencias-seccion');
-                                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                                }} 
-                                style={{ 
-                                    color: '#008726', 
-                                    cursor: 'pointer', 
-                                    textDecoration: 'underline',
-                                    fontWeight: 'bold',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '6px'
+                                    setGaleriaAbierta(true);
+                                    setTimeout(() => {
+                                        const el = document.querySelector('.galeria-evidencias-seccion');
+                                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                                    }, 60);
                                 }}
                             >
-                                📸 {language === 'en' ? 'VISUAL GALLERY:' : 'GALERÍA VISUAL:'} {capturasEvidencias.length} {language === 'en' ? 'IMAGES' : 'IMÁGENES DISPONIBLES'} ↓
-                            </span>
-                        </p>
+                                <span style={{ fontSize: '1.05rem', lineHeight: 1 }}>📷</span>
+                                <span>
+                                    {language === 'en' ? 'VISUAL GALLERY' : 'GALERÍA VISUAL'}
+                                </span>
+                                <span className="btn-galeria-header-count">
+                                    {capturasEvidencias.length} {language === 'en' ? 'PHOTOS' : 'FOTOS'}
+                                </span>
+                                <span style={{ fontSize: '0.85rem', opacity: 0.85 }}>↓</span>
+                            </button>
+                        </div>
                     )}
                 </div>
 
@@ -2023,20 +2026,21 @@ const LecturaHistoria = ({ userAuth }) => {
                                     href="https://www.youtube.com/channel/UCmxaLFbbNA6O2FtIYvZ6yUA?sub_confirmation=1"
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    className="btn-youtube-suscribirse"
                                     style={{
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: '8px',
                                         background: '#CC0000',
                                         color: '#ffffff',
-                                        padding: '11px 22px',
-                                        borderRadius: '6px',
-                                        fontFamily: 'monospace',
+                                        padding: '12px 24px',
+                                        borderRadius: '8px',
+                                        fontFamily: "'Merriweather', Georgia, serif",
                                         fontWeight: 'bold',
-                                        fontSize: '0.84rem',
-                                        letterSpacing: '0.5px',
+                                        fontSize: '0.9rem',
+                                        letterSpacing: '0.4px',
                                         textDecoration: 'none',
-                                        boxShadow: '0 3px 10px rgba(204, 0, 0, 0.25)'
+                                        boxShadow: '0 4px 12px rgba(204, 0, 0, 0.3)'
                                     }}
                                 >
                                     ▶ {language === 'en' ? 'SUBSCRIBE TO OUR OFFICIAL YOUTUBE CHANNEL' : 'SUSCRÍBETE GRATIS AL CANAL DE YOUTUBE'}
