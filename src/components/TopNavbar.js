@@ -33,12 +33,13 @@ const TopNavbar = ({ userAuth, toggleMenu, isOpen, cerrarSesion }) => {
         userAuth.rol === 'admin'
     );
 
-    const todayFormatted = new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'es-ES', {
+    const rawDate = new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'es-ES', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
         day: 'numeric'
     }).format(new Date());
+    const todayFormatted = rawDate.charAt(0).toUpperCase() + rawDate.slice(1);
 
     return (
         <header className="editorial-header">

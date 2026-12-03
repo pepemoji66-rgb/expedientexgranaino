@@ -31,8 +31,8 @@
     display: flex;
     flex-direction: column;
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.8);
-    text-transform: capitalize;
+    color: rgba(255, 255, 255, 0.85);
+    text-transform: none;
     font-family: var(--font-ui);
     min-width: 180px;
 }

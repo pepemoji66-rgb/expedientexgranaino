@@ -1625,3 +1625,160 @@
 }
 
 
+
+/* =========================================
+   MEJORAS EDITORIALES DE PORTADA (RETENCIÓN & +65 UX)
+========================================= */
+
+/* Compactar aire superior para que el reportaje principal entre entero en pantalla */
+.indice-editorial-container {
+    padding-top: 0.85rem;
+}
+
+.buscador-global-wrap {
+    max-width: 780px;
+    margin: 0 auto 0.9rem auto;
+}
+
+.editorial-section-header {
+    margin: 0.85rem 0 1.15rem;
+}
+
+/* Barra de Acceso Rápido 1 Clic bajo el buscador */
+.acceso-rapido-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 9px;
+}
+
+.acceso-rapido-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #9c4221;
+    margin-right: 2px;
+    font-family: 'Inter', -apple-system, sans-serif;
+}
+
+.acceso-rapido-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    background: #FFF7ED;
+    color: #7c2d12;
+    border: 1px solid #FDBA74;
+    border-radius: 999px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+
+.acceso-rapido-chip:hover {
+    background: #9c4221;
+    color: #ffffff;
+    border-color: #9c4221;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(156, 66, 33, 0.22);
+}
+
+.acceso-rapido-ruleta {
+    background: #f0fdf4;
+    color: #166534;
+    border-color: #86efac;
+}
+
+.acceso-rapido-ruleta:hover {
+    background: #166534;
+    color: #ffffff;
+    border-color: #166534;
+}
+
+/* Fila del kicker + chapita discreta INCLUYE VÍDEO */
+.lead-story-kicker-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.badge-incluye-video {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #CC0000;
+    color: #ffffff;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 3px 9px;
+    border-radius: 4px;
+}
+
+/* Chapita discreta de vídeo en las tarjetas secundarias */
+.editorial-card-image-wrap {
+    position: relative;
+}
+
+.card-video-pill {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    background: rgba(204, 0, 0, 0.92);
+    color: #ffffff;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Botón claro y llamativo LEER ARTÍCULO COMPLETO en el reportaje principal */
+.lead-story-cta {
+    margin-top: 16px;
+}
+
+.lead-story-cta .btn-read-lead {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #9c4221;
+    color: #ffffff !important;
+    padding: 10px 20px;
+    border-radius: 6px;
+    border-bottom: none;
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    box-shadow: 0 3px 10px rgba(156, 66, 33, 0.25);
+    transition: all 0.2s ease;
+}
+
+.editorial-lead-story:hover .lead-story-cta .btn-read-lead {
+    background: #7c2d12;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(156, 66, 33, 0.35);
+}
+
+@media (max-width: 768px) {
+    .acceso-rapido-bar {
+        justify-content: flex-start;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+    }
+}

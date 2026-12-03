@@ -89,6 +89,7 @@ const Indice = ({ userAuth, stats, setTema, tema }) => {
                             contenido: item.contenido || item.cuerpo || '',
                             imagen: img,
                             imagen_posicion: item.imagen_posicion || 'center center',
+                            youtube_url: item.youtube_url || null,
                             seccion: 'expediente',
                             seccionLabel: 'EXPEDIENTE',
                             seccionColor: '#1e3a2b',
@@ -137,6 +138,7 @@ const Indice = ({ userAuth, stats, setTema, tema }) => {
                             contenido: desc || '',
                             imagen: img,
                             imagen_posicion: item.imagen_posicion || 'center center',
+                            youtube_url: item.youtube_url || null,
                             seccion: 'caso',
                             seccionLabel: 'TRUE CRIME',
                             seccionColor: '#b91c1c',
@@ -162,6 +164,7 @@ const Indice = ({ userAuth, stats, setTema, tema }) => {
                             contenido: desc || '',
                             imagen: img,
                             imagen_posicion: item.imagen_posicion || 'center center',
+                            youtube_url: item.youtube_url || null,
                             seccion: 'misterio',
                             seccionLabel: 'MISTERIOS HISTÓRICOS',
                             seccionColor: '#9a3412',
@@ -206,45 +209,24 @@ const Indice = ({ userAuth, stats, setTema, tema }) => {
         return sinHtml.substring(0, maxLen).trim() + '...';
     };
 
+    const tituloCortoChip = (titulo) => {
+        if (!titulo) return '';
+        const base = titulo.split(/[:—–|]/)[0].replace(/^EXPEDIENTE\s*:\s*/i, '').trim();
+        const limpio = base.length > 30 ? base.substring(0, 29).trim() + '…' : base;
+        return limpio.charAt(0).toUpperCase() + limpio.slice(1).toLowerCase();
+    };
+
     return (
         <div className="indice-editorial-container">
 
-            {/* ── BUSCADOR GLOBAL DE ARTÍCULOS ── */}
+            {/* ── BUSCADOR GLOBAL + ACCESO RÁPIDO 1 CLIC ── */}
             <div className="buscador-global-wrap" ref={buscadorRef}>
-                {/* GUIÑO PARA VISITANTES DE TIKTOK / YOUTUBE / REDES */}
-                <div
-                    style={{
-                        background: 'rgba(30, 58, 43, 0.06)',
-                        border: '1px solid rgba(30, 58, 43, 0.25)',
-                        borderLeft: '3px solid #1e3a2b',
-                        borderRadius: '4px',
-                        padding: '8px 12px',
-                        marginBottom: '8px',
-                        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-                        fontSize: '0.82rem',
-                        lineHeight: 1.5,
-                        color: '#1A1A1A',
-                        textAlign: 'left'
-                    }}
-                >
-                    {language === 'en' ? (
-                        <>
-                            🔎 <strong>Coming from TikTok, YouTube or social media?</strong> Search by keyword for the case from the video or try your luck at{' '}
-                            <Link to="/la-ruleta" style={{ color: '#1e3a2b', fontWeight: 700, textDecoration: 'underline' }}>🎰 The Bunker Roulette</Link>
-                        </>
-                    ) : (
-                        <>
-                            🔎 <strong>¿Vienes de TikTok, YouTube o Redes?</strong> Busca aquí por palabra clave el expediente del vídeo o prueba suerte en{' '}
-                            <Link to="/la-ruleta" style={{ color: '#1e3a2b', fontWeight: 700, textDecoration: 'underline' }}>🎰 La Ruleta del Búnker</Link>
-                        </>
-                    )}
-                </div>
                 <div className="buscador-global-inner">
                     <span className="buscador-global-icon">🔍</span>
                     <input
                         className="buscador-global-input"
                         type="text"
-                        placeholder={language === 'en' ? 'Search by title, keyword or dossier #ID (e.g. #125, OVNI, Chamberí...)' : 'Buscar por título, palabra clave o nº de expediente (ej: #125, Chamberí, OVNI...)'}
+                        placeholder={language === 'en' ? 'Search by title, keyword or dossier #ID (e.g. Tablate, Albaicín, #191...)' : '¿Vienes de TikTok o YouTube? Busca aquí (ej: Molinillo, Tablate, Albaicín, #191...)'}
                         value={busquedaGlobal}
                         onChange={e => {
                             setBusquedaGlobal(e.target.value);
@@ -267,6 +249,29 @@ const Indice = ({ userAuth, stats, setTema, tema }) => {
                         >✖</button>
                     )}
                 </div>
+
+                {/* ACCESO RÁPIDO EN 1 CLIC (IDEAL PARA QUIEN VIENE DE TIKTOK / YOUTUBE) */}
+                {!loadingContent && ultimosArticulos.length > 0 && (
+                    <div className="acceso-rapido-bar">
+                        <span className="acceso-rapido-label">
+                            {language === 'en' ? '🔥 TRENDING:' : '🔥 EN PORTADA:'}
+                        </span>
+                        {ultimosArticulos.slice(0, 4).map(art => (
+                            <button
+                                key={`chip-${art.seccion}-${art.id}`}
+                                type="button"
+                                className="acceso-rapido-chip"
+                                onClick={() => navigate(art.link)}
+                                title={art.titulo}
+                            >
+                                {tituloCortoChip(art.titulo)}
+                            </button>
+                        ))}
+                        <Link to="/la-ruleta" className="acceso-rapido-chip acceso-rapido-ruleta">
+                            🎰 {language === 'en' ? 'Roulette' : 'La Ruleta'}
+                        </Link>
+                    </div>
+                )}
 
                 {/* DROPDOWN DE RESULTADOS */}
                 {mostrarResultados && consultaGlobalActiva && (
@@ -315,21 +320,6 @@ const Indice = ({ userAuth, stats, setTema, tema }) => {
                 )}
             </div>
 
-            {/* BARRA DE FECHA Y EDICIÓN */}
-            <div className="editorial-edition-bar">
-                <span className="editorial-edition-date">
-                    {new Date().toLocaleDateString(language === 'en' ? 'en-GB' : 'es-ES', { 
-                        weekday: 'long', 
-                        day: 'numeric', 
-                        month: 'long', 
-                        year: 'numeric' 
-                    }).toUpperCase()}
-                </span>
-                <span className="editorial-edition-tag">
-                    {language === 'en' ? 'EDITION ARCHIVE · UNEXPLAINED DOSSIERS' : 'EDICIÓN DIGITAL · ARCHIVO DEL MISTERIO'}
-                </span>
-            </div>
-
             {/* SECCIÓN PRINCIPAL DE PORTADA (8 ARTÍCULOS) */}
             <section className="editorial-frontpage">
                 <div className="editorial-section-header">
@@ -373,9 +363,16 @@ const Indice = ({ userAuth, stats, setTema, tema }) => {
                                 </div>
 
                                 <div className="lead-story-content">
-                                    <span className="lead-story-kicker">
-                                        {articuloPrincipal.seccionLabel} · REPORTAJE PRINCIPAL
-                                    </span>
+                                    <div className="lead-story-kicker-row">
+                                        <span className="lead-story-kicker">
+                                            {articuloPrincipal.seccionLabel} · REPORTAJE PRINCIPAL
+                                        </span>
+                                        {articuloPrincipal.youtube_url && (
+                                            <span className="badge-incluye-video">
+                                                ▶ {language === 'en' ? 'VIDEO INCLUDED' : 'INCLUYE VÍDEO'}
+                                            </span>
+                                        )}
+                                    </div>
                                     <h3 className="lead-story-title">
                                         <Link to={articuloPrincipal.link} style={{ color: 'inherit', textDecoration: 'none' }} onClick={(e) => e.stopPropagation()}>
                                             {articuloPrincipal.titulo}
@@ -410,6 +407,11 @@ const Indice = ({ userAuth, stats, setTema, tema }) => {
                                         onClick={() => navigate(art.link)}
                                     >
                                         <div className="editorial-card-image-wrap">
+                                            {art.youtube_url && (
+                                                <span className="card-video-pill">
+                                                    ▶ {language === 'en' ? 'VIDEO' : 'VÍDEO'}
+                                                </span>
+                                            )}
                                             {art.imagen ? (
                                                 <img 
                                                     src={art.imagen} 
