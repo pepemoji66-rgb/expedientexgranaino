@@ -48,17 +48,6 @@ const BibliotecaBunker = () => {
         };
 
         fetchLibros();
-        let metaRobots = document.querySelector('meta[name="robots"]');
-        const prevContent = metaRobots ? metaRobots.getAttribute('content') : null;
-        if (!metaRobots) {
-            metaRobots = document.createElement('meta');
-            metaRobots.setAttribute('name', 'robots');
-            document.head.appendChild(metaRobots);
-        }
-        metaRobots.setAttribute('content', 'noindex, nofollow');
-        return () => {
-            if (metaRobots && prevContent) metaRobots.setAttribute('content', prevContent);
-        };
     }, []);
 
     // Resetear a página 1 cuando se busca algo

@@ -118,7 +118,7 @@ module.exports = (db) => {
     } else if (tipo === 'noticias') {
       const { contenido, ubicacion, nivel_alerta, capturas } = req.body;
       const fuente_url = req.body.fuente_url || req.body.url_externa || null;
-      const esPropioAuto = (contenido || '').trim().length >= 3300 ? 1 : 0;
+      const esPropioAuto = 1;
       sql = "INSERT INTO noticias (titulo, cuerpo, imagen_url, estado, fecha, fuente_url, latitud, longitud, ubicacion, nivel_alerta, youtube_url, capturas, imagen_posicion, contenido_propio) VALUES (?, ?, ?, 'aprobado', NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?)";
       params = [titulo, contenido || '', nombreArchivo, fuente_url || '', latitud || 0, longitud || 0, ubicacion || '', nivel_alerta || 'Bajo', req.body.youtube_url || null, capturas || null, req.body.imagen_posicion || 'center center', esPropioAuto];
     } else if (tipo === 'imagenes') {
@@ -132,7 +132,7 @@ module.exports = (db) => {
       const tipo_relato = req.body.tipo_relato || 'jefe';
       const fuente_url = req.body.url_externa || null;
       const capturas = req.body.capturas || null;
-      const esPropioAuto = (contenido || '').trim().length >= 3300 ? 1 : 0;
+      const esPropioAuto = 1;
       sql = "INSERT INTO expedientes (titulo, contenido, usuario_nombre, estado, tipo, imagen_url, latitud, longitud, fecha, fuente_url, youtube_url, capturas, imagen_posicion, contenido_propio) VALUES (?, ?, ?, 'aprobado', ?, ?, ?, ?, NOW(), ?, ?, ?, ?, ?)";
       params = [titulo, contenido, (tipo_relato === 'jefe' ? 'ADMINISTRADOR' : 'AGENTE'), tipo_relato, req.file ? nombreArchivo : null, latitud || 0, longitud || 0, fuente_url, req.body.youtube_url || null, capturas, req.body.imagen_posicion || 'center center', esPropioAuto];
     } else if (tipo === 'casos_abiertos') {
@@ -140,7 +140,7 @@ module.exports = (db) => {
       const contenido_en = req.body.contenido_en || null;
       const fuente_url = req.body.url_externa || null;
       const capturas = req.body.capturas || null;
-      const esPropioAuto = (contenido || '').trim().length >= 3300 ? 1 : 0;
+      const esPropioAuto = 1;
       sql = "INSERT INTO casos_abiertos (titulo, contenido, titulo_en, contenido_en, imagen_url, latitud, longitud, estado, fecha, fuente_url, youtube_url, capturas, imagen_posicion, contenido_propio) VALUES (?, ?, ?, ?, ?, ?, ?, 'aprobado', NOW(), ?, ?, ?, ?, ?)";
       params = [titulo, contenido || '', titulo_en, contenido_en, req.file ? nombreArchivo : null, latitud || 0, longitud || 0, fuente_url, req.body.youtube_url || null, capturas, req.body.imagen_posicion || 'center center', esPropioAuto];
     } else if (tipo === 'misterios_historicos') {
@@ -148,7 +148,7 @@ module.exports = (db) => {
       const contenido_en = req.body.contenido_en || null;
       const fuente_url = req.body.fuente_url || req.body.url_externa || null;
       const capturas = req.body.capturas || null;
-      const esPropioAuto = (contenido || '').trim().length >= 3300 ? 1 : 0;
+      const esPropioAuto = 1;
       sql = "INSERT INTO misterios_historicos (titulo, contenido, titulo_en, contenido_en, imagen_url, latitud, longitud, estado, fecha, fuente_url, youtube_url, capturas, imagen_posicion, contenido_propio) VALUES (?, ?, ?, ?, ?, ?, ?, 'aprobado', NOW(), ?, ?, ?, ?, ?)";
       params = [titulo, contenido || '', titulo_en, contenido_en, nombreArchivo, latitud || 0, longitud || 0, fuente_url, req.body.youtube_url || null, capturas, req.body.imagen_posicion || 'center center', esPropioAuto];
     }

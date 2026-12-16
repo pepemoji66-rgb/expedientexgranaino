@@ -243,7 +243,6 @@ const Lugares = () => {
 
     return (
         <section className="seccion-radar-total">
-            <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
             {/* PANEL DE FILTROS TÁCTICO */}
             <div className="radar-filtros-panel">
                 <div

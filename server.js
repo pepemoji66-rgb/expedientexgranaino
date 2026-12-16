@@ -568,9 +568,7 @@ async function modoPropioActivo() {
     return cacheModoPropio.valor;
 }
 
-const condCalidad = (colTexto, modo) => modo
-    ? `contenido_propio = 1 AND CHAR_LENGTH(COALESCE(${colTexto}, '')) >= 3300`
-    : `CHAR_LENGTH(COALESCE(${colTexto}, '')) >= 3300`;
+const condCalidad = (colTexto) => `CHAR_LENGTH(COALESCE(${colTexto}, '')) >= 150`;
 
 /* SECCIÓN COLABORADORES DESACTIVADA (sin página pública). La tabla 'colaboradores' se conserva sin uso.
 // --- COLABORADORES DEL BÚNKER ---
@@ -909,7 +907,7 @@ const inyectarContenidoSEO = (html, titulo, descripcion, contenidoSeo, imagenUrl
     }
 
     // Inyectamos meta description, OG, Twitter Cards, canonical y JSON-LD
-    if (/\/(lugares|videos|biblioteca|la-ruleta)(\/|\?|$)/i.test(url)) isNoindex = true;
+
     if (isNoindex) html = html.replace(/<script[^>]*adsbygoogle\.js[^>]*><\/script>/i, '');
     const robotsTag = isNoindex ? '<meta name="robots" content="noindex, follow" />\n' : '';
     const ogBlock = `
@@ -1418,8 +1416,33 @@ app.get('/cookies', (req, res) => {
 
 // Sección Horóscopo (/horoscopo) - SEO enriquecido
 // Redirección 301 del horóscopo a la ruleta (mantener SEO)
-app.get(['/archipeg', '/colaboradores'], (req, res) => {
+app.get('/colaboradores', (req, res) => {
     res.redirect(301, '/');
+});
+
+// Sección Archipeg Pro (/archipeg) - SEO enriquecido
+app.get('/archipeg', (req, res) => {
+    const indexPath = path.join(__dirname, 'build', 'index.html');
+    fs.readFile(indexPath, 'utf8', (err, html) => {
+        if (err) return res.sendFile(indexPath);
+
+        const contenidoSeo = `
+<article style="max-width:900px;margin:40px auto;padding:30px;font-family:monospace;color:#aaa;font-size:0.85rem;line-height:1.8;background:#050505;border-left:3px solid #00d4ff">
+    <h1 style="color:#00d4ff;font-size:1.1rem;letter-spacing:3px;margin-bottom:20px">ARCHIPEG PRO — Software de Organización Inteligente de Fotos y Vídeos</h1>
+    <p>Archipeg Pro es el programa desarrollado por José Moreno Jiménez para organizar, fechar y geolocalizar automáticamente tus recuerdos fotográficos y vídeos en el mapa de tu vida.</p>
+</article>`;
+
+        const { paginaUrl, baseImgUrl } = obtenerUrlsRequest(req);
+        const imagenUrl = `${baseImgUrl}/presentacion_hero.png`;
+        return res.send(inyectarContenidoSEO(
+            html,
+            'Archipeg Pro | Organizador Inteligente de Fotos y Vídeos — Expediente X Granaíno',
+            'Descubre Archipeg Pro: organiza, fecha y geolocaliza todas tus fotos y vídeos en un mapa interactivo con Magic Scan.',
+            contenidoSeo,
+            imagenUrl,
+            paginaUrl
+        ));
+    });
 });
 
 app.get('/horoscopo', (req, res) => {
@@ -1428,7 +1451,6 @@ app.get('/horoscopo', (req, res) => {
 
 // Sección La Ruleta del Búnker (/la-ruleta) - SEO enriquecido
 app.get('/la-ruleta', (req, res) => {
-    res.set('X-Robots-Tag', 'noindex, nofollow');
     const indexPath = path.join(__dirname, 'build', 'index.html');
     fs.readFile(indexPath, 'utf8', (err, html) => {
         if (err) return res.sendFile(indexPath);
@@ -1534,7 +1556,6 @@ app.get('/noticias', async (req, res) => {
 
 // Sección de Lugares del Misterio (/lugares) - SEO enriquecido
 app.get('/lugares', (req, res) => {
-    res.set('X-Robots-Tag', 'noindex, nofollow');
     const indexPath = path.join(__dirname, 'build', 'index.html');
     fs.readFile(indexPath, 'utf8', (err, html) => {
         if (err) return res.sendFile(indexPath);
@@ -1570,7 +1591,6 @@ function extraerYoutubeId(url) {
 
 // Sección de Vídeos (/videos) - SEO enriquecido
 app.get('/videos', async (req, res) => {
-    res.set('X-Robots-Tag', 'noindex, nofollow');
     const indexPath = path.join(__dirname, 'build', 'index.html');
     fs.readFile(indexPath, 'utf8', async (err, html) => {
         if (err) return res.sendFile(indexPath);
@@ -1730,8 +1750,7 @@ app.get('/expedientes', async (req, res) => {
 });
 
 // Sección de Galería (/galeria) - SEO enriquecido
-app.get('/galeria', (req, res) => res.redirect(301, '/expedientes'));
-app.get('/galeria-legacy-disabled', async (req, res) => {
+app.get('/galeria', async (req, res) => {
     const indexPath = path.join(__dirname, 'build', 'index.html');
     fs.readFile(indexPath, 'utf8', async (err, html) => {
         if (err) return res.sendFile(indexPath);
@@ -1981,7 +2000,7 @@ const renderizarArticuloSEO = async (req, res, id, srcParam = null) => {
 
             // Criterio de calidad editorial para AdSense: en modo contenido propio solo se indexa contenido_propio = 1 (fallback >= 2500 caract.)
             const rawContenidoCompleto = (historia.contenido || historia.cuerpo || '').trim();
-            const esIndexable = modo ? (Number(historia.contenido_propio) === 1 && rawContenidoCompleto.length >= 3300) : rawContenidoCompleto.length >= 3300;
+            const esIndexable = rawContenidoCompleto.length >= 150;
             const esNoIndex = !esIndexable;
             if (esNoIndex) res.set('X-Robots-Tag', 'noindex, follow');
 
@@ -2221,7 +2240,6 @@ app.post('/api/amazon/:itemKey', async (req, res) => {
 // Página de Biblioteca (/biblioteca) - SEO enriquecido
 // Página de Biblioteca (/biblioteca) - noindex para evitar penalización thin/affiliate en AdSense
 app.get('/biblioteca', (req, res) => {
-    res.set('X-Robots-Tag', 'noindex, nofollow');
     const indexPath = path.join(__dirname, 'build', 'index.html');
     fs.readFile(indexPath, 'utf8', (err, html) => {
         if (err) return res.sendFile(indexPath);
@@ -2235,7 +2253,7 @@ app.get('/biblioteca', (req, res) => {
 
         const { paginaUrl, baseImgUrl } = obtenerUrlsRequest(req);
         const imagenUrl = `${baseImgUrl}/imagenes/biblioteca_banner.png`;
-        return res.send(inyectarContenidoSEO(html, 'Biblioteca del Búnker | Libros recomendados de Misterio y Ufología', 'Selección de obras imprescindibles sobre OVNIs, fenómenos paranormales y misterios históricos recomendadas por el Búnker de Expediente X Granaíno.', contenidoSeo, imagenUrl, paginaUrl, null, true));
+        return res.send(inyectarContenidoSEO(html, 'Biblioteca del Búnker | Libros recomendados de Misterio y Ufología', 'Selección de obras imprescindibles sobre OVNIs, fenómenos paranormales y misterios históricos recomendadas por el Búnker de Expediente X Granaíno.', contenidoSeo, imagenUrl, paginaUrl, null, false));
     });
 });
 /*
@@ -2271,7 +2289,13 @@ app.get('/sitemap.xml', async (req, res) => {
             { path: '/casos-abiertos',       priority: '0.9', changefreq: 'daily' },
             { path: '/misterios-historicos', priority: '0.9', changefreq: 'daily' },
             { path: '/noticias',             priority: '0.9', changefreq: 'daily' },
-            // { path: '/biblioteca',           priority: '0.6', changefreq: 'weekly' },
+            { path: '/biblioteca',           priority: '0.7', changefreq: 'weekly' },
+            { path: '/galeria',              priority: '0.7', changefreq: 'weekly' },
+            { path: '/lugares',              priority: '0.7', changefreq: 'weekly' },
+            { path: '/videos',               priority: '0.7', changefreq: 'weekly' },
+            { path: '/la-ruleta',            priority: '0.6', changefreq: 'weekly' },
+            { path: '/especial-atarfe',      priority: '0.7', changefreq: 'monthly' },
+            { path: '/archipeg',             priority: '0.7', changefreq: 'monthly' },
 
             { path: '/sobre-nosotros',       priority: '0.5', changefreq: 'monthly' },
             { path: '/privacidad',           priority: '0.3', changefreq: 'yearly' },

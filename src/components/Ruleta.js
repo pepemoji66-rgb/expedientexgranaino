@@ -369,7 +369,6 @@ const Ruleta = () => {
 
     return (
         <div className="ruleta-container">
-            <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
             {/* Navegación */}
             <div className="ruleta-nav">
                 <Link to="/" className="btn-volver-bunker-ruleta">

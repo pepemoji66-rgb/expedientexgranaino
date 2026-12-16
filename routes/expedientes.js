@@ -129,7 +129,7 @@ module.exports = (db, upload) => {
                 insertId = r.insertId;
             } else {
                 // Default: expedientes
-                const esPropioAuto = (contenido || '').trim().length >= 3300 ? 1 : 0;
+                const esPropioAuto = 1;
                 const sql = "INSERT INTO expedientes (titulo, contenido, usuario_nombre, latitud, longitud, estado, tipo, imagen_url, fecha, youtube_url, contenido_propio) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?)";
                 const [r] = await db.execute(sql, [titulo || 'Expediente OVNI', contenido, finalNombre, latitud || 0, longitud || 0, estado, finalTipo, imagen_url, req.body.youtube_url || null, esPropioAuto]);
 

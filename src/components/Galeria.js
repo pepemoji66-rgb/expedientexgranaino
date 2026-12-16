@@ -299,7 +299,6 @@ const Galeria = ({ userAuth }) => {
 
     return (
         <div className="galeria-page">
-            <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
             <header className="galeria-header">
                 <div className="linea-neon-superior"></div>
                 <h1 className="titulo-neon">{t('galleryTitle')}</h1>

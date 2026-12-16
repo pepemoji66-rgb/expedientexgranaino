@@ -86,7 +86,6 @@ const AtarfeDossier = () => {
 
     return (
         <div className="atarfe-dossier-container">
-            <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
             <div style={{ display: 'flex', gap: '10px', marginTop: '20px', flexWrap: 'wrap' }}>
                 <button
                     onClick={() => navigate('/')}

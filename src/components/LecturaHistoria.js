@@ -848,9 +848,16 @@ const LecturaHistoria = ({ userAuth }) => {
     const [widgetAudibleVisible, setWidgetAudibleVisible] = useState(false);
     const [widgetAudibleMinimizado, setWidgetAudibleMinimizado] = useState(false);
 
-    // Widget Audible flotante temporalmente pausado en modo revisión AdSense (el bloque fijo de Audible al pie sigue 100% activo)
+    // Mostrar widget Audible flotante tras 4 segundos y minimizar suavemente a los 16s para no tapar texto
     useEffect(() => {
-        // Pausado para revisión de AdSense
+        const cerrado = sessionStorage.getItem('audible_widget_cerrado');
+        if (cerrado) return;
+        const timerAparicion = setTimeout(() => setWidgetAudibleVisible(true), 4000);
+        const timerMinimizar = setTimeout(() => setWidgetAudibleMinimizado(true), 16000);
+        return () => {
+            clearTimeout(timerAparicion);
+            clearTimeout(timerMinimizar);
+        };
     }, []);
 
     const isAdmin = userAuth && (userAuth.email === 'archipegv2@gmail.com' || userAuth.rol === 'admin');
@@ -1039,15 +1046,64 @@ const LecturaHistoria = ({ userAuth }) => {
         biblioData = null;
     }
 
-    // PAUSA TEMPORAL AMAZON / AUDIBLE DURANTE REVISIÓN ADSENSE (cambiar a false cuando aprueben AdSense)
-    const PAUSAR_AFILIADOS_ADSENSE = true;
+    // Bloques Amazon / Audible activos al 100%
+    const PAUSAR_AFILIADOS_ADSENSE = false;
     if (PAUSAR_AFILIADOS_ADSENSE) {
         bannerData = null;
         biblioData = null;
     }
 
-    // RESPALDO AUTOMÁTICO DE AMAZON: En pausa temporal durante la revisión de AdSense.
-    const sinLibrosPropios = false;
+    // RESPALDO AUTOMÁTICO: artículo sin libros ni banner propios -> hasta 3 libros de la Biblioteca
+    const sinLibrosPropios = amazonListo && (!biblioData || biblioData.length === 0) && !bannerData;
+    useEffect(() => {
+        if (!sinLibrosPropios) return;
+        let cancelado = false;
+        axios.get(`${API_BASE_URL}/api/amazon/todos`).then(res => {
+            if (cancelado) return;
+            const datos = Array.isArray(res.data) ? res.data : [];
+            let todos = [];
+            datos.forEach(item => {
+                let biblio = item && item.bibliografia;
+                if (biblio && typeof biblio === 'string') {
+                    try { biblio = JSON.parse(biblio); } catch (e) { biblio = null; }
+                }
+                if (Array.isArray(biblio)) {
+                    todos = todos.concat(biblio);
+                } else if (item && item.enlace_amazon) {
+                    todos.push({
+                        titulo: item.titulo,
+                        autor: item.autor || 'Redacción Búnker',
+                        link: item.enlace_amazon,
+                        imagen_url: item.imagen_url
+                    });
+                }
+            });
+            const vistos = new Set();
+            const normalizados = todos
+                .map(libro => ({
+                    titulo: extraerTituloAmazon(libro),
+                    autor: extraerAutorAmazon(libro),
+                    descripcion: (libro && (libro.descripcion || libro.sinopsis)) || '',
+                    imagen_url: extraerImagenAmazon(libro),
+                    link: extraerLinkAmazon(libro) || '#'
+                }))
+                .filter(libro => {
+                    if (!libro.link || libro.link === '#' || vistos.has(libro.link)) return false;
+                    vistos.add(libro.link);
+                    return true;
+                });
+            for (let i = normalizados.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [normalizados[i], normalizados[j]] = [normalizados[j], normalizados[i]];
+            }
+            setLibrosRespaldo(normalizados.slice(0, 3));
+        }).catch(e => console.error("Error cargando libros de respaldo:", e));
+        return () => { cancelado = true; };
+    }, [sinLibrosPropios, currentItemKey]);
+
+    if (sinLibrosPropios && librosRespaldo.length > 0) {
+        biblioData = librosRespaldo;
+    }
 
     const obtenerHistoria = async (silencioso = false) => {
         try {
