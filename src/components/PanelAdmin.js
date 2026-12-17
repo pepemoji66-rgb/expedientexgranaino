@@ -1730,11 +1730,11 @@ const PanelAdmin = () => {
                                 </div>
                                 
                                 <div className="form-group-admin" style={{ marginBottom: '15px' }}>
-                                    <label style={{ display: 'block', color: '#ff0000', fontSize: '0.8rem', marginBottom: '5px' }}>🎬 ENLACE YOUTUBE (OPCIONAL):</label>
+                                    <label style={{ display: 'block', color: '#ff0000', fontSize: '0.8rem', marginBottom: '5px' }}>🎬 ENLACE(S) YOUTUBE (OPCIONAL — SEPARA VARIOS CON COMA):</label>
                                     <input 
-                                        type="url" value={youtubeUrlSubida} 
+                                        type="text" value={youtubeUrlSubida} 
                                         onChange={e => setYoutubeUrlSubida(e.target.value)} 
-                                        placeholder="https://www.youtube.com/watch?v=..."
+                                        placeholder="https://youtube.com/shorts/parte1, https://youtube.com/shorts/parte2"
                                         style={{ width: '100%', padding: '10px', background: '#000', color: '#ff0000', border: '1px solid #333' }}
                                     />
                                 </div>
@@ -2044,11 +2044,11 @@ const PanelAdmin = () => {
                                         style={{ width: '100%', padding: '10px', background: '#000', color: '#00d4ff', border: '1px solid #333', marginBottom: '15px' }}
                                     />
 
-                                    <label style={{ display: 'block', color: '#ff0000', fontSize: '0.8rem', marginBottom: '5px' }}>🎬 ENLACE YOUTUBE (OPCIONAL):</label>
+                                    <label style={{ display: 'block', color: '#ff0000', fontSize: '0.8rem', marginBottom: '5px' }}>🎬 ENLACE(S) YOUTUBE (OPCIONAL — SEPARA VARIOS CON COMA):</label>
                                     <input 
-                                        type="url" value={editForm.youtube_url} 
+                                        type="text" value={editForm.youtube_url} 
                                         onChange={e => setEditForm({...editForm, youtube_url: e.target.value})} 
-                                        placeholder="https://www.youtube.com/watch?v=..."
+                                        placeholder="https://youtube.com/shorts/parte1, https://youtube.com/shorts/parte2"
                                         style={{ width: '100%', padding: '10px', background: '#000', color: '#ff0000', border: '1px solid #333', marginBottom: '15px' }}
                                     />
 
@@ -2152,11 +2152,11 @@ const PanelAdmin = () => {
                                         style={{ width: '100%', padding: '10px', background: '#000', color: '#00d4ff', border: '1px solid #333', marginBottom: '15px' }}
                                     />
 
-                                    <label style={{ display: 'block', color: '#ff0000', fontSize: '0.8rem', marginBottom: '5px' }}>🎬 ENLACE YOUTUBE (OPCIONAL):</label>
+                                    <label style={{ display: 'block', color: '#ff0000', fontSize: '0.8rem', marginBottom: '5px' }}>🎬 ENLACE(S) YOUTUBE (OPCIONAL — SEPARA VARIOS CON COMA):</label>
                                     <input 
-                                        type="url" value={editForm.youtube_url} 
+                                        type="text" value={editForm.youtube_url} 
                                         onChange={e => setEditForm({...editForm, youtube_url: e.target.value})} 
-                                        placeholder="https://www.youtube.com/watch?v=..."
+                                        placeholder="https://youtube.com/shorts/parte1, https://youtube.com/shorts/parte2"
                                         style={{ width: '100%', padding: '10px', background: '#000', color: '#ff0000', border: '1px solid #333', marginBottom: '15px' }}
                                     />
 
@@ -2306,11 +2306,11 @@ const PanelAdmin = () => {
                                         style={{ width: '100%', padding: '10px', background: '#000', color: '#00d4ff', border: '1px solid #333', marginBottom: '15px' }}
                                     />
 
-                                    <label style={{ display: 'block', color: '#ff0000', fontSize: '0.8rem', marginBottom: '5px' }}>🎬 ENLACE YOUTUBE (OPCIONAL):</label>
+                                    <label style={{ display: 'block', color: '#ff0000', fontSize: '0.8rem', marginBottom: '5px' }}>🎬 ENLACE(S) YOUTUBE (OPCIONAL — SEPARA VARIOS CON COMA):</label>
                                     <input 
-                                        type="url" value={editForm.youtube_url} 
+                                        type="text" value={editForm.youtube_url} 
                                         onChange={e => setEditForm({...editForm, youtube_url: e.target.value})} 
-                                        placeholder="https://www.youtube.com/watch?v=..."
+                                        placeholder="https://youtube.com/shorts/parte1, https://youtube.com/shorts/parte2"
                                         style={{ width: '100%', padding: '10px', background: '#000', color: '#ff0000', border: '1px solid #333', marginBottom: '15px' }}
                                     />
 

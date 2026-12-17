@@ -250,6 +250,25 @@ const extractYouTubeId = (url) => {
     return match ? match[1] : null;
 };
 
+// Helper para extraer múltiples vídeos de YouTube separados por coma, punto y coma, espacio o salto de línea
+const extractYouTubeVideos = (raw) => {
+    if (!raw || typeof raw !== 'string') return [];
+    const tokens = raw.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+    const seen = new Set();
+    const videos = [];
+    for (const token of tokens) {
+        const id = extractYouTubeId(token);
+        if (id && !seen.has(id)) {
+            seen.add(id);
+            videos.push({
+                id,
+                isShort: /youtube\.com\/shorts\//i.test(token)
+            });
+        }
+    }
+    return videos;
+};
+
 // Divide el texto en oraciones/chunks más cortos para que no falle en iOS/Safari móvil
 const splitText = (text, maxLen = 180) => {
     const sentences = text.split(/([.!?])/g);
@@ -2069,13 +2088,13 @@ const LecturaHistoria = ({ userAuth }) => {
                         </div>
                     )}
                     
-                    {/* REPRODUCTOR DE VÍDEO YOUTUBE OFICIAL */}
+                    {/* REPRODUCTOR DE VÍDEO YOUTUBE OFICIAL (SOPORTA 1 O VARIOS VÍDEOS SEPARADOS POR COMA) */}
                     {(() => {
                         const ytCandidate = historia.youtube_url || 
                                            (historia.fuente_url && /youtu/i.test(historia.fuente_url) ? historia.fuente_url : null) ||
                                            (historia.video_url && /youtu/i.test(historia.video_url) ? historia.video_url : null) ||
                                            (historia.url && /youtu/i.test(historia.url) ? historia.url : null);
-                        const videoId = extractYouTubeId(ytCandidate);
+                        const videosYt = extractYouTubeVideos(ytCandidate);
                         const ytSubscribeBtn = (
                             <div style={{ marginTop: '14px' }}>
                                 <a
@@ -2103,7 +2122,7 @@ const LecturaHistoria = ({ userAuth }) => {
                                 </a>
                             </div>
                         );
-                        if (!videoId) {
+                        if (videosYt.length === 0) {
                             return (
                                 <div style={{ margin: '30px 0', padding: '18px 22px', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '8px', textAlign: 'center' }}>
                                     <p style={{ margin: '0 0 6px 0', fontSize: '0.95rem', fontWeight: 'bold', color: '#991B1B', fontFamily: 'Merriweather, serif' }}>
@@ -2118,38 +2137,96 @@ const LecturaHistoria = ({ userAuth }) => {
                                 </div>
                             );
                         }
+                        if (videosYt.length === 1) {
+                            return (
+                                <div style={{ margin: '30px 0', textAlign: 'center' }}>
+                                    <div style={{
+                                        position: 'relative',
+                                        paddingBottom: '56.25%',
+                                        height: 0,
+                                        overflow: 'hidden',
+                                        borderRadius: '8px',
+                                        border: '1px solid #E2E8F0',
+                                        boxShadow: '0 4px 15px rgba(0,0,0,0.08)',
+                                        maxWidth: '680px',
+                                        margin: '0 auto',
+                                        background: '#000'
+                                    }}>
+                                        <iframe 
+                                            style={{
+                                                position: 'absolute',
+                                                top: 0,
+                                                left: 0,
+                                                width: '100%',
+                                                height: '100%',
+                                                border: 0
+                                            }}
+                                            src={`https://www.youtube.com/embed/${videosYt[0].id}`}
+                                            title="Video YouTube - Expediente X Granaíno"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowFullScreen
+                                        />
+                                    </div>
+                                    <p style={{ color: '#9c4221', fontSize: '0.8rem', marginTop: '10px', marginBottom: '4px', fontFamily: 'monospace', letterSpacing: '1px', fontWeight: 'bold' }}>
+                                        🎬 VÍDEO DEL EXPEDIENTE (CANAL OFICIAL)
+                                    </p>
+                                    {ytSubscribeBtn}
+                                </div>
+                            );
+                        }
                         return (
                             <div style={{ margin: '30px 0', textAlign: 'center' }}>
-                                <div style={{
-                                    position: 'relative',
-                                    paddingBottom: '56.25%',
-                                    height: 0,
-                                    overflow: 'hidden',
-                                    borderRadius: '8px',
-                                    border: '1px solid #E2E8F0',
-                                    boxShadow: '0 4px 15px rgba(0,0,0,0.08)',
-                                    maxWidth: '680px',
-                                    margin: '0 auto',
-                                    background: '#000'
-                                }}>
-                                    <iframe 
-                                        style={{
-                                            position: 'absolute',
-                                            top: 0,
-                                            left: 0,
-                                            width: '100%',
-                                            height: '100%',
-                                            border: 0
-                                        }}
-                                        src={`https://www.youtube.com/embed/${videoId}`}
-                                        title="Video YouTube - Expediente X Granaíno"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                        allowFullScreen
-                                    />
-                                </div>
-                                <p style={{ color: '#9c4221', fontSize: '0.8rem', marginTop: '10px', marginBottom: '4px', fontFamily: 'monospace', letterSpacing: '1px', fontWeight: 'bold' }}>
-                                    🎬 VÍDEO DEL EXPEDIENTE (CANAL OFICIAL)
+                                <p style={{ color: '#9c4221', fontSize: '0.85rem', marginBottom: '16px', fontFamily: 'monospace', letterSpacing: '1px', fontWeight: 'bold' }}>
+                                    🎬 {language === 'en' ? 'CASE VIDEOS (OFFICIAL CHANNEL)' : `VÍDEOS DEL EXPEDIENTE (${videosYt.length} PARTES)`}
                                 </p>
+                                <div style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                                    gap: '18px',
+                                    maxWidth: '720px',
+                                    margin: '0 auto',
+                                    alignItems: 'start'
+                                }}>
+                                    {videosYt.map((vid, idx) => (
+                                        <div key={vid.id} style={{ width: '100%' }}>
+                                            <div style={{
+                                                fontSize: '0.78rem',
+                                                fontWeight: 'bold',
+                                                fontFamily: 'monospace',
+                                                letterSpacing: '1px',
+                                                color: '#1E293B',
+                                                marginBottom: '8px'
+                                            }}>
+                                                ▶ {language === 'en' ? `PART ${idx + 1}` : `PARTE ${idx + 1}`}
+                                            </div>
+                                            <div style={{
+                                                position: 'relative',
+                                                paddingBottom: vid.isShort ? '145%' : '56.25%',
+                                                height: 0,
+                                                overflow: 'hidden',
+                                                borderRadius: '8px',
+                                                border: '1px solid #E2E8F0',
+                                                boxShadow: '0 4px 15px rgba(0,0,0,0.08)',
+                                                background: '#000'
+                                            }}>
+                                                <iframe
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: 0,
+                                                        left: 0,
+                                                        width: '100%',
+                                                        height: '100%',
+                                                        border: 0
+                                                    }}
+                                                    src={`https://www.youtube.com/embed/${vid.id}`}
+                                                    title={`Video YouTube Parte ${idx + 1} - Expediente X Granaíno`}
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                    allowFullScreen
+                                                />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
                                 {ytSubscribeBtn}
                             </div>
                         );
