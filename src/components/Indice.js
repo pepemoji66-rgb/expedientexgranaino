@@ -5,6 +5,7 @@ import AdSlot from './AdSlot';
 import { useLanguage } from '../context/LanguageContext';
 import { API_BASE_URL } from '../config';
 import { calcularRelevanciaBusqueda } from './BuscadorAZ';
+import BannerLibroVol1 from './BannerLibroVol1';
 import './Indice.css';
 
 const Indice = ({ userAuth, stats, setTema, tema }) => {
@@ -396,6 +397,9 @@ const Indice = ({ userAuth, stats, setTema, tema }) => {
                                 </div>
                             </article>
                         )}
+
+                        {/* BANNER OFICIAL DEL PRIMER LIBRO (AMAZON) */}
+                        <BannerLibroVol1 variant="full" language={language} />
 
                         {/* ARTÍCULOS SECUNDARIOS (#2 A #8 - GRID EDITORIAL DE 3 COLUMNAS) */}
                         {articulosSecundarios.length > 0 && (

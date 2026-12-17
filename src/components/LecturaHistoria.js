@@ -7,6 +7,7 @@ import './Comentarios.css';
 import API_BASE_URL from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import AdSlot from './AdSlot';
+import BannerLibroVol1 from './BannerLibroVol1';
 import { MapPin } from 'lucide-react';
 
 // ==========================================
@@ -2231,6 +2232,9 @@ const LecturaHistoria = ({ userAuth }) => {
                             </div>
                         );
                     })()}
+
+                    {/* BANNER DEL PRIMER LIBRO OFICIAL DEL PROYECTO */}
+                    <BannerLibroVol1 variant="compact" language={language} />
 
                     {/* SECCIÓN DE APOYO / PROPINA KO-FI */}
                     <div style={{ marginTop: '35px', padding: '22px 24px', background: '#FFF7ED', border: '1px solid #fed7aa', borderRadius: '8px', textAlign: 'center' }}>

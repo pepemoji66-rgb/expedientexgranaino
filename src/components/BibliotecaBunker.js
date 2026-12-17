@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Facebook, Twitter, Link as LinkIcon, MessageCircle } from 'lucide-react';
 import API_BASE_URL from '../config';
+import BannerLibroVol1 from './BannerLibroVol1';
 import './biblioteca.css';
 
 const BibliotecaBunker = () => {
@@ -82,6 +83,10 @@ const BibliotecaBunker = () => {
                         Al hacer clic en "Comprar en Amazon", serás redirigido de forma 100% segura a la tienda oficial. <strong>OJO: No es obligatorio comprar el libro recomendado</strong>. Si lo deseas, puedes simplemente aprovechar nuestro enlace para entrar a Amazon y hacer tus compras habituales del mes (electrónica, hogar, regalos...). Cualquier compra que realices durante esa sesión nos generará una pequeña comisión que nos ayuda enormemente a pagar los costes de los servidores de la web, mejorar el equipo de grabación y seguir desclasificando expedientes semanales para la comunidad. ¡Gracias por tu apoyo incondicional!
                     </p>
                 </div>
+            </div>
+
+            <div style={{ maxWidth: '1180px', margin: '0 auto', padding: '0 20px' }}>
+                <BannerLibroVol1 variant="full" />
             </div>
 
             {cargando ? (
