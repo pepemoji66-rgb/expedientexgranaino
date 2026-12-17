@@ -27,6 +27,7 @@ import { X } from 'lucide-react';
 import TopNavbar from './components/TopNavbar';
 
 import CookieBanner from './components/CookieBanner';
+import WidgetLibroFlotante from './components/WidgetLibroFlotante';
 import SobreNosotros from './components/SobreNosotros';
 import AtarfeDossier from './components/AtarfeDossier';
 import Archipeg from './components/Archipeg';
@@ -475,6 +476,7 @@ function App() {
       </div>
     </div>
     <CookieBanner />
+    <WidgetLibroFlotante />
 
       {/* 💬 TOAST DE NUEVO COMENTARIO */}
       {mostrarToastComentario && ultimoComentario && (

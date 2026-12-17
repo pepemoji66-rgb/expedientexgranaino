@@ -868,16 +868,8 @@ const LecturaHistoria = ({ userAuth }) => {
     const [widgetAudibleVisible, setWidgetAudibleVisible] = useState(false);
     const [widgetAudibleMinimizado, setWidgetAudibleMinimizado] = useState(false);
 
-    // Mostrar widget Audible flotante tras 4 segundos y minimizar suavemente a los 16s para no tapar texto
+    // Widget Audible flotante pausado para no solaparse con el widget flotante oficial del libro (el bloque fijo de Audible en bibliografía sigue 100% activo)
     useEffect(() => {
-        const cerrado = sessionStorage.getItem('audible_widget_cerrado');
-        if (cerrado) return;
-        const timerAparicion = setTimeout(() => setWidgetAudibleVisible(true), 4000);
-        const timerMinimizar = setTimeout(() => setWidgetAudibleMinimizado(true), 16000);
-        return () => {
-            clearTimeout(timerAparicion);
-            clearTimeout(timerMinimizar);
-        };
     }, []);
 
     const isAdmin = userAuth && (userAuth.email === 'archipegv2@gmail.com' || userAuth.rol === 'admin');
