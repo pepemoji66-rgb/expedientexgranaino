@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const LIBRO_AMAZON_URL = 'https://www.amazon.es/dp/B0HWKYYH88?tag=expedientexg-21';
+const LIBRO_AMAZON_URL = 'https://www.amazon.es/dp/B0HWPMG7X4?tag=expedientexg-21';
 
 const WidgetLibroFlotante = () => {
     const location = useLocation();
@@ -225,7 +225,7 @@ const WidgetLibroFlotante = () => {
                             color: '#c9d7ee'
                         }}
                     >
-                        25 misterios reales e ilustrados de Granada. Kindle, Unlimited y Tapa blanda.
+                        25 misterios reales e ilustrados de Granada. Tapa blanda (Prime), Kindle y Unlimited.
                     </p>
                 </div>
             </div>

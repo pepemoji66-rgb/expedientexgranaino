@@ -1,6 +1,6 @@
 import React from 'react';
 
-const LIBRO_AMAZON_URL = 'https://www.amazon.es/dp/B0HWKYYH88?tag=expedientexg-21';
+const LIBRO_AMAZON_URL = 'https://www.amazon.es/dp/B0HWPMG7X4?tag=expedientexg-21';
 
 const BannerLibroVol1 = ({ variant = 'full', language = 'es' }) => {
     const isEn = language === 'en';
@@ -143,8 +143,8 @@ const BannerLibroVol1 = ({ variant = 'full', language = 'es' }) => {
                         }}
                     >
                         {isEn
-                            ? 'Kindle · Kindle Unlimited · Paperback'
-                            : 'Disponible en Kindle, Kindle Unlimited y Tapa blanda'}
+                            ? 'Paperback (Prime) · Kindle · Kindle Unlimited'
+                            : 'Disponible en Tapa blanda (Prime), Kindle y Kindle Unlimited'}
                     </span>
                 </div>
             </div>
