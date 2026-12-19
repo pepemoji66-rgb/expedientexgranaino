@@ -7,6 +7,7 @@ import BuscadorAZ, { filtrarItemsBunker } from './BuscadorAZ';
 import AdSlot from './AdSlot';
 import Paginacion, { getPaginaGuardada } from './Paginacion';
 import './casosabiertos.css';
+import { iniciarLecturaVoz, detenerLecturaVoz } from '../utils/lectorVoz';
 import API_BASE_URL from '../config';
 
 const buildAmazonMaps = (todos) => {
@@ -89,9 +90,14 @@ const CasosAbiertos = ({ userAuth }) => {
         setPaginaActual(1);
     }, [busqueda, letraSeleccionada]);
 
+    const [leyendoVoz, setLeyendoVoz] = useState(false);
+    const [avisoVoz, setAvisoVoz] = useState('');
+
     useEffect(() => {
-        if (!casoExpandido && window.speechSynthesis) {
-            window.speechSynthesis.cancel();
+        if (!casoExpandido) {
+            detenerLecturaVoz();
+            setLeyendoVoz(false);
+            setAvisoVoz('');
         }
     }, [casoExpandido]);
 
@@ -487,43 +493,31 @@ const CasosAbiertos = ({ userAuth }) => {
                             )}
 
 
-                            {/* BOTÓN ROBOCOP (TTS) */}
+                            {/* BOTÓN LECTURA POR VOZ */}
                             <button
+                                type="button"
                                 onClick={() => {
-                                    if (!window.speechSynthesis) return;
-                                    if (window.speechSynthesis.speaking) {
-                                        window.speechSynthesis.cancel();
+                                    if (leyendoVoz) {
+                                        detenerLecturaVoz();
+                                        setLeyendoVoz(false);
+                                        setAvisoVoz('');
                                     } else {
+                                        setAvisoVoz('');
                                         const texto = language === 'en' && casoExpandido.contenido_en ? casoExpandido.contenido_en : casoExpandido.contenido;
-                                        // 1. Quitar HTML, 2. Quitar Emojis, 3. Limpiar espacios extra
-                                        const textoLimpio = texto
-                                            .replace(/<[^>]*>?/gm, '')
-                                            .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '')
-                                            .replace(/\s+/g, ' ').trim();
-
-                                        const ut = new SpeechSynthesisUtterance(textoLimpio);
-                                        ut.lang = language === 'en' ? 'en-US' : 'es-ES';
-
-                                        // Ajustes de voz de misterio: optimizados para que no distorsione en móviles
-                                        ut.rate = 0.95; // Velocidad un poco más natural para que el procesador del móvil no sufra
-                                        ut.pitch = 0.95; // Tono casi neutro (antes estaba en 0.45 y eso rompía el altavoz del móvil)
-
-                                        // Intentar pillar voz de hombre (varía según navegador/SO)
-                                        const voces = window.speechSynthesis.getVoices();
-                                        const langPrefix = language === 'en' ? 'en' : 'es';
-                                        const maleNames = ['Pablo', 'Jorge', 'Alvaro', 'David', 'Mark', 'Guy', 'Male'];
-                                        const vozElegida = voces.find(v => v.lang.startsWith(langPrefix) && maleNames.some(name => v.name.includes(name)));
-                                        if (vozElegida) {
-                                            ut.voice = vozElegida;
-                                        }
-
-                                        window.speechSynthesis.speak(ut);
+                                        iniciarLecturaVoz({
+                                            texto: `${casoExpandido.titulo ? casoExpandido.titulo + '. ' : ''}${texto || ''}`,
+                                            language,
+                                            onEstado: (activo, errorMsg) => {
+                                                setLeyendoVoz(activo);
+                                                if (errorMsg) setAvisoVoz(errorMsg);
+                                            }
+                                        });
                                     }
                                 }}
                                 style={{
-                                    background: 'transparent',
-                                    color: '#00d4ff',
-                                    border: '1px solid #00d4ff',
+                                    background: leyendoVoz ? 'rgba(220, 38, 38, 0.15)' : 'transparent',
+                                    color: leyendoVoz ? '#f87171' : '#00d4ff',
+                                    border: leyendoVoz ? '1px solid #f87171' : '1px solid #00d4ff',
                                     padding: '8px 20px',
                                     fontWeight: 'bold',
                                     cursor: 'pointer',
@@ -535,11 +529,18 @@ const CasosAbiertos = ({ userAuth }) => {
                                     alignItems: 'center',
                                     justifyContent: 'center',
                                     gap: '8px',
-                                    marginBottom: '20px'
+                                    marginBottom: avisoVoz ? '8px' : '20px'
                                 }}
                             >
-                                🔊 {language === 'en' ? 'LISTEN CASE (A.I. VOICE)' : 'ESCUCHAR CASO (VOZ I.A.)'}
+                                {leyendoVoz
+                                    ? `⏹️ ${language === 'en' ? 'STOP CASE (A.I. VOICE)' : 'DETENER AUDIO (VOZ I.A.)'}`
+                                    : `🔊 ${language === 'en' ? 'LISTEN CASE (A.I. VOICE)' : 'ESCUCHAR CASO (VOZ I.A.)'}`}
                             </button>
+                            {avisoVoz && (
+                                <p style={{ margin: '0 0 18px 0', fontSize: '0.78rem', color: '#fbbf24', textAlign: 'center' }}>
+                                    ⚠️ {avisoVoz}
+                                </p>
+                            )}
 
                             <div className="modal-caso-body-html">
                                 {renderizarTextoConMedios(language === 'en' && casoExpandido.contenido_en ? casoExpandido.contenido_en : casoExpandido.contenido)}

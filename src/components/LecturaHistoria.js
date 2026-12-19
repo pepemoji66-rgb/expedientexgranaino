@@ -8,6 +8,7 @@ import API_BASE_URL from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import AdSlot from './AdSlot';
 import BannerLibroVol1 from './BannerLibroVol1';
+import { iniciarLecturaVoz, detenerLecturaVoz } from '../utils/lectorVoz';
 import { MapPin } from 'lucide-react';
 
 // ==========================================
@@ -768,95 +769,16 @@ const LecturaHistoria = ({ userAuth }) => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [capturaExpandida, capturasEvidencias, zoomNivel, panPosition]);
 
-    // ESTADO DE AUDIO (ROBOCOP) MULTICHOICE SEQUENTIAL PARA MÓVIL
+    // ESTADO DE AUDIO (LECTURA POR VOZ COMPATIBLE CON MÓVIL Y PC)
     const [reproduciendoAudio, setReproduciendoAudio] = useState(false);
-    const audioIndexRef = useRef(0);
-    const audioChunksRef = useRef([]);
-    const reproduciendoAudioRef = useRef(false);
-    const currentUtteranceRef = useRef(null);
-    const keepAliveRef = useRef(null);
-
-    // Keep-alive para Chrome Android: SpeechSynthesis se detiene tras ~15s sin actividad
-    const iniciarKeepAlive = () => {
-        if (keepAliveRef.current) clearInterval(keepAliveRef.current);
-        keepAliveRef.current = setInterval(() => {
-            if (window.speechSynthesis && reproduciendoAudioRef.current) {
-                window.speechSynthesis.pause();
-                window.speechSynthesis.resume();
-            }
-        }, 10000);
-    };
-
-    const detenerKeepAlive = () => {
-        if (keepAliveRef.current) {
-            clearInterval(keepAliveRef.current);
-            keepAliveRef.current = null;
-        }
-    };
+    const [avisoVoz, setAvisoVoz] = useState('');
 
     // Detener audio al desmontar componente o cambiar de ruta
     useEffect(() => {
         return () => {
-            detenerKeepAlive();
-            if (window.speechSynthesis) {
-                window.speechSynthesis.cancel();
-            }
-            reproduciendoAudioRef.current = false;
+            detenerLecturaVoz();
         };
     }, []);
-
-    const reproducirSiguienteChunk = () => {
-        if (!reproduciendoAudioRef.current) return;
-        
-        const index = audioIndexRef.current;
-        const chunks = audioChunksRef.current;
-        
-        if (index >= chunks.length) {
-            detenerKeepAlive();
-            setReproduciendoAudio(false);
-            reproduciendoAudioRef.current = false;
-            audioIndexRef.current = 0;
-            return;
-        }
-        
-        const texto = chunks[index];
-        if (!texto) {
-            audioIndexRef.current = index + 1;
-            reproducirSiguienteChunk();
-            return;
-        }
-        
-        const ut = new SpeechSynthesisUtterance(texto);
-        ut.lang = language === 'en' ? 'en-US' : 'es-ES';
-        ut.rate = 0.95;
-        ut.pitch = 0.95;
-        
-        if (window.speechSynthesis) {
-            const voces = window.speechSynthesis.getVoices();
-            const langPrefix = language === 'en' ? 'en' : 'es';
-            const maleNames = ['Pablo', 'Jorge', 'Alvaro', 'David', 'Mark', 'Guy', 'Male'];
-            const vozElegida = voces.find(v => v.lang.startsWith(langPrefix) && maleNames.some(name => v.name.includes(name)));
-            if (vozElegida) {
-                ut.voice = vozElegida;
-            }
-        }
-        
-        ut.onend = () => {
-            if (!reproduciendoAudioRef.current) return;
-            audioIndexRef.current = index + 1;
-            reproducirSiguienteChunk();
-        };
-        
-        ut.onerror = (e) => {
-            console.error("SpeechSynthesis error:", e);
-            if (!reproduciendoAudioRef.current) return;
-            audioIndexRef.current = index + 1;
-            reproducirSiguienteChunk();
-        };
-        
-        currentUtteranceRef.current = ut;
-        window.speechSynthesis.speak(ut);
-    };
     
     const [amazonConfig, setAmazonConfig] = useState(null);
 
@@ -1343,16 +1265,10 @@ const LecturaHistoria = ({ userAuth }) => {
             obtenerHistoria(false);
         }
         
-        // Prime the voices database on mobile/Safari
-        if (window.speechSynthesis) {
-            window.speechSynthesis.getVoices();
-        }
-        
         return () => {
-            if (window.speechSynthesis) {
-                reproduciendoAudioRef.current = false;
-                window.speechSynthesis.cancel();
-            }
+            detenerLecturaVoz();
+            setReproduciendoAudio(false);
+            setAvisoVoz('');
         };
     }, [id, language, src]);
 
@@ -1849,37 +1765,26 @@ const LecturaHistoria = ({ userAuth }) => {
                 }}>
 
 
-                    {/* BOTÓN ROBOCOP (TTS) */}
+                    {/* BOTÓN LECTURA POR VOZ */}
                     <div style={{ marginBottom: '25px', textAlign: 'center' }}>
                         <button
+                            type="button"
                             onClick={() => {
-                                if (!window.speechSynthesis) return;
-                                
                                 if (reproduciendoAudio) {
-                                    detenerKeepAlive();
-                                    window.speechSynthesis.cancel();
-                                    reproduciendoAudioRef.current = false;
+                                    detenerLecturaVoz();
                                     setReproduciendoAudio(false);
-                                    audioIndexRef.current = 0;
+                                    setAvisoVoz('');
                                 } else {
-                                    window.speechSynthesis.cancel(); // Flush stuck state
-                                    
-                                    const textoAConversar = historia.contenido || historia.cuerpo || "";
-                                    const textoLimpio = textoAConversar
-                                        .replace(/<[^>]*>?/gm, '')
-                                        .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '')
-                                        .replace(/\s+/g, ' ').trim();
-                                    
-                                    if (!textoLimpio) return;
-                                    
-                                    const chunks = splitText(textoLimpio, 180);
-                                    audioChunksRef.current = chunks;
-                                    audioIndexRef.current = 0;
-                                    reproduciendoAudioRef.current = true;
-                                    setReproduciendoAudio(true);
-                                    iniciarKeepAlive();
-                                    
-                                    reproducirSiguienteChunk();
+                                    setAvisoVoz('');
+                                    const textoAConversar = `${historia.titulo ? historia.titulo + '. ' : ''}${historia.contenido || historia.cuerpo || ''}`;
+                                    iniciarLecturaVoz({
+                                        texto: textoAConversar,
+                                        language,
+                                        onEstado: (activo, errorMsg) => {
+                                            setReproduciendoAudio(activo);
+                                            if (errorMsg) setAvisoVoz(errorMsg);
+                                        }
+                                    });
                                 }
                             }}
                             style={{
@@ -1905,6 +1810,11 @@ const LecturaHistoria = ({ userAuth }) => {
                                 <>🔊 {language === 'en' ? 'LISTEN AUDIO (A.I. VOICE)' : 'ESCUCHAR RELATO (VOZ I.A.)'}</>
                             )}
                         </button>
+                        {avisoVoz && (
+                            <p style={{ margin: '8px 0 0 0', fontSize: '0.78rem', color: '#b45309', fontFamily: "'Segoe UI', Arial, sans-serif" }}>
+                                ⚠️ {avisoVoz}
+                            </p>
+                        )}
                     </div>
 
                     {/* BANNER AMAZON DINÁMICO */}

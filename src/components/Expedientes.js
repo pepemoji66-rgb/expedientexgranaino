@@ -10,6 +10,7 @@ import BuscadorAZ, { filtrarItemsBunker } from './BuscadorAZ';
 import Paginacion, { getPaginaGuardada } from './Paginacion';
 import './expedientes.css';
 import './lecturahistoria.css';
+import { iniciarLecturaVoz, detenerLecturaVoz } from '../utils/lectorVoz';
 import { MapPin } from 'lucide-react';
 
 // ==========================================
@@ -207,13 +208,16 @@ const Expedientes = () => {
         cargarDatos();
     }, [cargarDatos]);
 
-    // Detener Robocop al cerrar el modal y limpiar amazonConfig
+    // Detener voz al cerrar el modal y limpiar amazonConfig
+    const [leyendoVoz, setLeyendoVoz] = useState(false);
+    const [avisoVoz, setAvisoVoz] = useState('');
+
     useEffect(() => {
         if (!relatoAbierto) {
             setAmazonConfig(null);
-            if (window.speechSynthesis) {
-                window.speechSynthesis.cancel();
-            }
+            detenerLecturaVoz();
+            setLeyendoVoz(false);
+            setAvisoVoz('');
         } else {
             // Fetch Amazon config
             const itemKey = `exp-${relatoAbierto.id}`;
@@ -584,43 +588,31 @@ const Expedientes = () => {
                             <span>COORD: {relatoAbierto.latitud || '0'}, {relatoAbierto.longitud || '0'}</span>
                         </div>
 
-                        {/* BOTÓN ROBOCOP (TTS) */}
+                        {/* BOTÓN LECTURA POR VOZ */}
                         <div style={{ marginTop: language === 'en' ? '0' : '15px', textAlign: 'center' }}>
                             <button
+                                type="button"
                                 onClick={() => {
-                                    if (!window.speechSynthesis) return;
-                                    if (window.speechSynthesis.speaking) {
-                                        window.speechSynthesis.cancel();
+                                    if (leyendoVoz) {
+                                        detenerLecturaVoz();
+                                        setLeyendoVoz(false);
+                                        setAvisoVoz('');
                                     } else {
-                                        // 1. Quitar HTML, 2. Quitar Emojis, 3. Limpiar espacios
-                                        const textoLimpio = relatoAbierto.contenido
-                                            .replace(/<[^>]*>?/gm, '')
-                                            .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '')
-                                            .replace(/\s+/g, ' ').trim();
-
-                                        const ut = new SpeechSynthesisUtterance(textoLimpio);
-                                        ut.lang = language === 'en' ? 'en-US' : 'es-ES';
-
-                                        // Ajustes de voz de misterio: optimizados para que no distorsione en móviles
-                                        ut.rate = 0.95; // Velocidad natural para que el procesador del móvil no sufra
-                                        ut.pitch = 0.95; // Tono casi neutro para no saturar el altavoz
-
-                                        // Intentar pillar voz de hombre (varía según navegador/SO)
-                                        const voces = window.speechSynthesis.getVoices();
-                                        const langPrefix = language === 'en' ? 'en' : 'es';
-                                        const maleNames = ['Pablo', 'Jorge', 'Alvaro', 'David', 'Mark', 'Guy', 'Male'];
-                                        const vozElegida = voces.find(v => v.lang.startsWith(langPrefix) && maleNames.some(name => v.name.includes(name)));
-                                        if (vozElegida) {
-                                            ut.voice = vozElegida;
-                                        }
-
-                                        window.speechSynthesis.speak(ut);
+                                        setAvisoVoz('');
+                                        iniciarLecturaVoz({
+                                            texto: `${relatoAbierto.titulo ? relatoAbierto.titulo + '. ' : ''}${relatoAbierto.contenido || ''}`,
+                                            language,
+                                            onEstado: (activo, errorMsg) => {
+                                                setLeyendoVoz(activo);
+                                                if (errorMsg) setAvisoVoz(errorMsg);
+                                            }
+                                        });
                                     }
                                 }}
                                 style={{
-                                    background: 'transparent',
-                                    color: '#00d4ff',
-                                    border: '1px solid #00d4ff',
+                                    background: leyendoVoz ? 'rgba(220, 38, 38, 0.15)' : 'transparent',
+                                    color: leyendoVoz ? '#f87171' : '#00d4ff',
+                                    border: leyendoVoz ? '1px solid #f87171' : '1px solid #00d4ff',
                                     padding: '8px 20px',
                                     fontWeight: 'bold',
                                     cursor: 'pointer',
@@ -634,8 +626,15 @@ const Expedientes = () => {
                                     gap: '8px'
                                 }}
                             >
-                                🔊 {language === 'en' ? 'LISTEN AUDIO (A.I. VOICE)' : 'ESCUCHAR RELATO (VOZ I.A.)'}
+                                {leyendoVoz
+                                    ? `⏹️ ${language === 'en' ? 'STOP AUDIO (A.I. VOICE)' : 'DETENER AUDIO (VOZ I.A.)'}`
+                                    : `🔊 ${language === 'en' ? 'LISTEN AUDIO (A.I. VOICE)' : 'ESCUCHAR RELATO (VOZ I.A.)'}`}
                             </button>
+                            {avisoVoz && (
+                                <p style={{ margin: '8px 0 0 0', fontSize: '0.78rem', color: '#fbbf24' }}>
+                                    ⚠️ {avisoVoz}
+                                </p>
+                            )}
                         </div>
 
                         <hr style={{ borderColor: '#333', margin: '15px 0' }} />
